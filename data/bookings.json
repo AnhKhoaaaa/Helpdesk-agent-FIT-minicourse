@@ -1,0 +1,50 @@
+[
+  {
+    "booking_code": "VNA8899",
+    "passenger_name": "Nguyễn Minh Khoa",
+    "phone": "0901234567",
+    "flight_code": "VN120",
+    "route": "SGN -> DAD",
+    "date": "2026-12-15",
+    "departure_time": "07:30",
+    "seat_class": "Economy",
+    "seat_number": "14A",
+    "status": "confirmed"
+  },
+  {
+    "booking_code": "VNA4421",
+    "passenger_name": "Trần Thu Hà",
+    "phone": "0912345678",
+    "flight_code": "VN210",
+    "route": "SGN -> HAN",
+    "date": "2026-12-15",
+    "departure_time": "08:00",
+    "seat_class": "Business",
+    "seat_number": "2C",
+    "status": "checked_in"
+  },
+  {
+    "booking_code": "VNA7733",
+    "passenger_name": "Lê Quốc Bảo",
+    "phone": "0987654321",
+    "flight_code": "VN124",
+    "route": "SGN -> DAD",
+    "date": "2026-12-15",
+    "departure_time": "14:45",
+    "seat_class": "Economy",
+    "seat_number": "22F",
+    "status": "cancelled"
+  },
+  {
+    "booking_code": "VNA5502",
+    "passenger_name": "Phạm Lan Anh",
+    "phone": "0933112233",
+    "flight_code": "VN310",
+    "route": "HAN -> DAD",
+    "date": "2026-12-16",
+    "departure_time": "09:10",
+    "seat_class": "Economy",
+    "seat_number": "18D",
+    "status": "confirmed"
+  }
+]

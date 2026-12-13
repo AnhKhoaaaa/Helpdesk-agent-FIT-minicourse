@@ -1,0 +1,93 @@
+[
+  {
+    "flight_code": "VN120",
+    "origin_code": "SGN",
+    "origin_city": "TP.HCM",
+    "destination_code": "DAD",
+    "destination_city": "Đà Nẵng",
+    "date": "2026-12-15",
+    "departure_time": "07:30",
+    "arrival_time": "08:55",
+    "time_slot": "morning",
+    "seats_available": 14,
+    "status": "on_time"
+  },
+  {
+    "flight_code": "VN122",
+    "origin_code": "SGN",
+    "origin_city": "TP.HCM",
+    "destination_code": "DAD",
+    "destination_city": "Đà Nẵng",
+    "date": "2026-12-15",
+    "departure_time": "10:15",
+    "arrival_time": "11:40",
+    "time_slot": "morning",
+    "seats_available": 6,
+    "status": "on_time"
+  },
+  {
+    "flight_code": "VN124",
+    "origin_code": "SGN",
+    "origin_city": "TP.HCM",
+    "destination_code": "DAD",
+    "destination_city": "Đà Nẵng",
+    "date": "2026-12-15",
+    "departure_time": "14:45",
+    "arrival_time": "16:10",
+    "time_slot": "afternoon",
+    "seats_available": 22,
+    "status": "on_time"
+  },
+  {
+    "flight_code": "VN126",
+    "origin_code": "SGN",
+    "origin_city": "TP.HCM",
+    "destination_code": "DAD",
+    "destination_city": "Đà Nẵng",
+    "date": "2026-12-16",
+    "departure_time": "19:20",
+    "arrival_time": "20:45",
+    "time_slot": "evening",
+    "seats_available": 0,
+    "status": "sold_out"
+  },
+  {
+    "flight_code": "VN210",
+    "origin_code": "SGN",
+    "origin_city": "TP.HCM",
+    "destination_code": "HAN",
+    "destination_city": "Hà Nội",
+    "date": "2026-12-15",
+    "departure_time": "08:00",
+    "arrival_time": "10:10",
+    "time_slot": "morning",
+    "seats_available": 18,
+    "status": "on_time"
+  },
+  {
+    "flight_code": "VN214",
+    "origin_code": "SGN",
+    "origin_city": "TP.HCM",
+    "destination_code": "HAN",
+    "destination_city": "Hà Nội",
+    "date": "2026-12-15",
+    "departure_time": "16:30",
+    "arrival_time": "18:40",
+    "time_slot": "afternoon",
+    "seats_available": 9,
+    "status": "delayed_15m"
+  },
+  {
+    "flight_code": "VN310",
+    "origin_code": "HAN",
+    "origin_city": "Hà Nội",
+    "destination_code": "DAD",
+    "destination_city": "Đà Nẵng",
+    "date": "2026-12-16",
+    "departure_time": "09:10",
+    "arrival_time": "10:30",
+    "time_slot": "morning",
+    "seats_available": 31,
+    "status": "on_time"
+  }
+]
