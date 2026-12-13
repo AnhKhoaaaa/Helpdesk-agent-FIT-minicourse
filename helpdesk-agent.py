@@ -58,7 +58,7 @@ def _normalize_slot(value: str) -> str:
 
 llm = ChatOpenAI(
     model="Qwen-27B",
-    max_tokens=2000,
+    max_tokens=1500,
     base_url="https://api-fit.hcmus.edu.vn/v1",
     api_key=api_key,
     temperature=0,
@@ -72,7 +72,7 @@ class IntentClassification(BaseModel):
 
 def classify_intent(user_text: str) -> IntentClassification:
     """Call Model to intent classification with structured output."""
-    structured_llm = llm.with_structured_output(IntentClassification, method="json_schema")
+    structured_llm = llm.with_structured_output(IntentClassification)
     response = structured_llm.invoke([
         ("system", "Phân loại ý định câu hỏi khách hàng Vietnam Airlines và trích xuất booking_code, flight_code, phone nếu có."),
         ("user", user_text),
@@ -161,8 +161,7 @@ def agent_node(state: AgentState) -> dict:
 
     next_step = state["step"] + 1
     full_msgs = [
-        SystemMessage(content=SYSTEM_PROMPT),
-        SystemMessage(content=f"Intent Pydantic: {json.dumps(state['intent_info'], ensure_ascii=False)}"),
+        SystemMessage(content=f"{SYSTEM_PROMPT}\nIntent Pydantic: {json.dumps(state['intent_info'], ensure_ascii=False)}"),
         *state["messages"],
     ]
     ai_msg = llm_with_tools.invoke(full_msgs)
@@ -240,6 +239,26 @@ def run_query(query: str, max_steps: int = 5, max_repeats: int = 2) -> dict:
     })
 
 if __name__ == "__main__":
-    res = run_query("Kiểm tra tình trạng vé mã VNA8899 giúp tôi")
-    print("Trace:", "\n".join(res["trace"]), sep="\n")
-    print("Answer:", res["messages"][-1].content)
+    sample_queries = [
+        "Tìm chuyến bay từ HCM (SGN) đi Đà Nẵng (DAD) ngày 15/12 buổi sáng và cho biết còn bao nhiêu ghế trống?",
+        "Kiểm tra tình trạng vé của tôi với mã đặt chỗ VNA8899.",
+        "Hành lý xách tay Vietnam Airlines được mang tối đa bao nhiêu kg?",
+    ]
+
+    blocks = []
+    for i, q in enumerate(sample_queries, 1):
+        res = run_query(q, max_steps=5, max_repeats=2)
+        block = (
+            f"Câu hỏi {i}: {q}\n"
+            f"Intent: {json.dumps(res['intent_info'], ensure_ascii=False)}\n"
+            f"Steps: {res['step']}/{res['max_steps']} | Stop reason: {res['stop_reason']}\n"
+            f"Trace:\n  " + "\n  ".join(res["trace"]) + "\n"
+            f"Trả lời:\n{res['messages'][-1].content}\n"
+        )
+        blocks.append(block)
+
+    full_output = "\n".join(blocks)
+    out_path = Path(__file__).resolve().parent / "runs" / "buoi1.txt"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(full_output, encoding="utf-8")
+    print(full_output)
