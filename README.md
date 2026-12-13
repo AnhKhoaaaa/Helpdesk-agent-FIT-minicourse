@@ -15,3 +15,4 @@ Model `IntentClassification` trong `helpdesk-agent.py` định nghĩa 4 trườn
 - `booking_code`: `Optional[str]`
 - `flight_code`: `Optional[str]`
 - `phone`: `Optional[str]`
+
