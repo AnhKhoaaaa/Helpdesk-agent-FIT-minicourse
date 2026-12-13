@@ -4,10 +4,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 import os
 from pydantic import BaseModel, Field
-from typing import Literal, Optional
+from typing import Literal, Optional, Annotated, Any, TypedDict
 from langchain_openai import ChatOpenAI
 from langchain_core.tools import tool
-from typing import Annotated, Any, TypedDict
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, StateGraph
 from langgraph.graph.message import add_messages
@@ -134,7 +133,7 @@ SYSTEM_PROMPT = (
 
 class AgentState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
-    intent_info: dict[str, any]
+    intent_info: dict[str, Any]
     step: int
     max_steps: int
     seen_calls: dict[str, int]
@@ -241,4 +240,6 @@ def run_query(query: str, max_steps: int = 5, max_repeats: int = 2) -> dict:
     })
 
 if __name__ == "__main__":
-    run_query("Kiểm tra tình trạng vé mã VNA8899 giúp tôi")
+    res = run_query("Kiểm tra tình trạng vé mã VNA8899 giúp tôi")
+    print("Trace:", "\n".join(res["trace"]), sep="\n")
+    print("Answer:", res["messages"][-1].content)
