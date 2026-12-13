@@ -3,14 +3,14 @@
 ## 1. 5 loại yêu cầu khách hay gửi
 - **Doanh nghiệp:** Vietnam Airlines (dữ liệu giả lập trong `data/flights.json` và `data/bookings.json`).
 - **5 loại yêu cầu phổ biến của khách hàng:**
-  1. **Tìm chuyến bay** theo điểm đi/đến (tên thành phố hoặc mã sân bay `SGN`, `DAD`, `HAN`), ngày bay và khung giờ (tương ứng với intent: `search_flight`).
+  1. **Tìm chuyến bay** theo điểm đi/ đến, dùng tên thành phố hoặc mã sân bay, ngày bay và khung giờ (tương ứng với intent: `search_flight`).
   2. **Kiểm tra giờ bay & số ghế trống** theo mã chuyến bay cụ thể như `VN120` (tương ứng với intent: `check_flight_status`).
-  3. **Tra cứu tình trạng vé / đặt chỗ** theo mã đặt chỗ (`booking_code`) hoặc số điện thoại (tương ứng với intent: `lookup_booking`).
-  4. **Yêu cầu thiếu thông tin** — khách muốn tra vé nhưng không cung cấp mã đặt chỗ hoặc số điện thoại (tương ứng với intent: `missing_info`).
-  5. **Hỏi ngoài phạm vi tra cứu dữ liệu** — hỏi chính sách hành lý, thủ tục chung (tương ứng với intent: `general_faq`).
+  3. **Tra cứu tình trạng vé / đặt chỗ** theo mã đặt chỗ hoặc số điện thoại (tương ứng với intent: `lookup_booking`).
+  4. **Yêu cầu thiếu thông tin** khách muốn tra vé nhưng không cung cấp mã đặt chỗ hoặc số điện thoại (tương ứng với intent: `missing_info`).
+  5. **Hỏi ngoài phạm vi tra cứu dữ liệu** hỏi chính sách hành lý, thủ tục chung (tương ứng với intent: `general_faq`).
 
 ## 2. Schema Pydantic
-Model `IntentClassification` trong `helpdesk-agent.py` định nghĩa 4 trường theo ngữ cảnh hàng không:
+Model `IntentClassification` định nghĩa 4 trường theo ngữ cảnh hàng không:
 - `intent`: `Literal["search_flight", "check_flight_status", "lookup_booking", "missing_info", "general_faq"]`
 - `booking_code`: `Optional[str]`
 - `flight_code`: `Optional[str]`
@@ -30,8 +30,8 @@ START ─► classify_intent ─► agent ──(có tool_calls)──► tools
 ```
 
 - **Bước phân loại (`classify_intent`)**: Gọi LLM với `with_structured_output(IntentClassification)` để trích xuất `intent`, `booking_code`, `flight_code`, `phone`.
-- **Ngân sách bước (`max_steps = 5`, theo `s1_03`)**: Ở đầu node `agent`, kiểm tra `step >= max_steps` trước khi gọi LLM. Nếu hết ngân sách, agent dừng an toàn với `stop_reason = "budget_exhausted"` và chuyển nhân viên hỗ trợ.
-- **Bộ phát hiện lặp (`max_repeats = 2`, theo `s1_04`)**: Ở node `tools`, lưu chữ ký `tool_name:{sorted_args}` vào `seen_calls`. Nếu một lời gọi lặp lại vượt quá `max_repeats`, hệ thống ngắt vòng lặp ngay với `stop_reason = "loop_detected"`.
+- **Ngân sách bước (`max_steps = 5`)**: Ở đầu node `agent`, kiểm tra `step >= max_steps` trước khi gọi LLM. Nếu hết ngân sách, agent dừng an toàn với `stop_reason = "budget_exhausted"` và chuyển nhân viên hỗ trợ.
+- **Bộ phát hiện lặp (`max_repeats = 2`)**: Ở node `tools`, lưu chữ ký `tool_name:{sorted_args}` vào `seen_calls`. Nếu một lời gọi lặp lại vượt quá `max_repeats`, hệ thống ngắt vòng lặp ngay với `stop_reason = "loop_detected"`.
 
 ## 5. 3 câu hỏi mẫu & Output (`runs/buoi1.txt`)
 Khi chạy `helpdesk-agent.py`, chương trình thực thi 3 câu hỏi mẫu và lưu toàn bộ `intent_info`, `step/max_steps`, `stop_reason`, `trace` cùng câu trả lời vào `runs/buoi1.txt`:
