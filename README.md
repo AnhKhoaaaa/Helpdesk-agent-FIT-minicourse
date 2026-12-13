@@ -16,3 +16,6 @@ Model `IntentClassification` trong `helpdesk-agent.py` định nghĩa 4 trườn
 - `flight_code`: `Optional[str]`
 - `phone`: `Optional[str]`
 
+## 3. 2 Tool đọc dữ liệu giả JSON
+- `lookup_booking(booking_code, phone)`: đọc `data/bookings.json` (tương ứng tra đơn hàng).
+- `check_flights(flight_code, origin, destination, date, time_slot)`: đọc `data/flights.json` để lấy giờ bay và `seats_available` (tương ứng tra tồn kho).
