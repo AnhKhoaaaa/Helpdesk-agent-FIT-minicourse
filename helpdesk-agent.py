@@ -7,6 +7,11 @@ from pydantic import BaseModel, Field
 from typing import Literal, Optional
 from langchain_openai import ChatOpenAI
 from langchain_core.tools import tool
+from typing import Annotated, Any, TypedDict
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+from langgraph.graph import END, StateGraph
+from langgraph.graph.message import add_messages
+
 
 load_dotenv('.env')
 api_key = os.getenv("FIT-API-KEY")
@@ -117,6 +122,123 @@ def check_flights(
     ]
     return {"found": len(matches) > 0, "count": len(matches), "flights": matches}
 
+TOOLS_LIST = [lookup_booking, check_flights]
+TOOLS_MAP = {t.name: t for t in TOOLS_LIST}
+llm_with_tools = llm.bind_tools(TOOLS_LIST)
+
+SYSTEM_PROMPT = (
+    """Bạn là trợ lý Helpdesk của hãng Vietnam Airlines. 
+    Luôn dùng tool để tra dữ liệu chuyến bay/đặt chỗ, không tự bịa số liệu.
+    Nếu thiếu thông tin hãy hỏi lại; nếu hỏi quy định chung (VD: hành lý) hãy trả lời ngắn gọn."""
+)
+
+class AgentState(TypedDict):
+    messages: Annotated[list[BaseMessage], add_messages]
+    intent_info: dict[str, any]
+    step: int
+    max_steps: int
+    seen_calls: dict[str, int]
+    max_repeats: int
+    stop_reason: str
+    trace: list[str]
+
+def classify_node(state: AgentState) -> dict:
+    user_text = state["messages"][-1].content
+    intent_object = classify_intent(str(user_text))
+    info = intent_object.model_dump()
+    return {
+        "intent_info": info,
+        "trace": state["trace"] + [f"[classify] {json.dumps(info, ensure_ascii=False)}"],
+    }
+
+def agent_node(state: AgentState) -> dict:
+    if state["step"] >= state["max_steps"]:
+        msg = f"Đã hết ngân sách {state['max_steps']} bước, đang chuyển cho nhân viên hỗ trợ."
+        return {
+            "messages": [AIMessage(content=msg)],
+            "stop_reason": "budget_exhausted",
+            "trace": state["trace"] + [f"[agent] STOPPED: budget_exhausted ({state['step']}/{state['max_steps']})"],
+        }
+
+    next_step = state["step"] + 1
+    full_msgs = [
+        SystemMessage(content=SYSTEM_PROMPT),
+        SystemMessage(content=f"Intent Pydantic: {json.dumps(state['intent_info'], ensure_ascii=False)}"),
+        *state["messages"],
+    ]
+    ai_msg = llm_with_tools.invoke(full_msgs)
+
+    if not ai_msg.tool_calls:
+        return {
+            "messages": [ai_msg],
+            "step": next_step,
+            "stop_reason": "done",
+            "trace": state["trace"] + [f"[agent step {next_step}] final_answer"],
+        }
+    
+    calls_str = ", ".join(f"{c['name']}({c['args']})" for c in ai_msg.tool_calls)
+    return {
+        "messages": [ai_msg],
+        "step": next_step,
+        "trace": state["trace"] + [f"[agent step {next_step}] call -> {calls_str}"],
+    }
+
+def tools_node(state: AgentState) -> dict:
+    last_msg = state["messages"][-1]
+    seen = dict(state["seen_calls"])
+    new_trace = list(state["trace"])
+    tool_msgs = []
+
+    for call in last_msg.tool_calls:
+        name, args = call["name"], call["args"]
+        
+        key = f"{name}:{json.dumps(args, sort_keys=True, ensure_ascii=False)}"
+        seen[key] = seen.get(key, 0) + 1
+        if seen[key] > state["max_repeats"]:
+            new_trace.append(f"[tools] loop_detected: {key} (x{seen[key]})")
+            return {
+                "messages": tool_msgs + [AIMessage(content="Phát hiện vòng lặp gọi tool, chuyển cho nhân viên hỗ trợ.")],
+                "seen_calls": seen,
+                "stop_reason": "loop_detected",
+                "trace": new_trace,
+            }
+
+        result = TOOLS_MAP[name].invoke(args) if name in TOOLS_MAP else {"error": f"unknown tool {name}"}
+        new_trace.append(f"[tools] {name} -> {json.dumps(result, ensure_ascii=False)}")
+        tool_msgs.append(ToolMessage(content=json.dumps(result, ensure_ascii=False), tool_call_id=call["id"]))
+
+    return {"messages": tool_msgs, "seen_calls": seen, "trace": new_trace}
+
+def route_after_agent(state: AgentState) -> str:
+    if state.get("stop_reason"):
+        return END
+    return "tools" if state["messages"][-1].tool_calls else END
+
+def route_after_tools(state: AgentState) -> str:
+    return END if state.get("stop_reason") == "loop_detected" else "agent"
+
+builder = StateGraph(AgentState)
+builder.add_node("classify_intent", classify_node)
+builder.add_node("agent", agent_node)
+builder.add_node("tools", tools_node)
+
+builder.set_entry_point("classify_intent")
+builder.add_edge("classify_intent", "agent")
+builder.add_conditional_edges("agent", route_after_agent, {"tools": "tools", END: END})
+builder.add_conditional_edges("tools", route_after_tools, {"agent": "agent", END: END})
+app = builder.compile()
+
+def run_query(query: str, max_steps: int = 5, max_repeats: int = 2) -> dict:
+    return app.invoke({
+        "messages": [HumanMessage(content=query)],
+        "intent_info": {},
+        "step": 0,
+        "max_steps": max_steps,
+        "seen_calls": {},
+        "max_repeats": max_repeats,
+        "stop_reason": "",
+        "trace": [],
+    })
+
 if __name__ == "__main__":
-    print(lookup_booking.invoke({"booking_code": "VNA8899"}))
-    print(check_flights.invoke({"origin": "HCM", "destination": "DAD", "date": "15/12", "time_slot": "sáng"}))
+    run_query("Kiểm tra tình trạng vé mã VNA8899 giúp tôi")
