@@ -8,6 +8,7 @@ from datetime import date
 from src.config import DATA_DIR
 
 MEMORY_FILE = DATA_DIR / "customer_memory.json"
+MAX_FACTS_PER_CUSTOMER = 10
 
 def normalize_customer_id(customer_id: str) -> str:
     """Chuẩn hóa SĐT/mã khách hàng làm khóa lưu trữ."""
@@ -37,8 +38,9 @@ def save_customer_fact(
     fact: str,
     source: str,
     fact_date: str | None = None,
+    max_facts: int = MAX_FACTS_PER_CUSTOMER,
 ) -> dict[str, str] | None:
-    """Lưu thêm một fact mới có nguồn và ngày cho khách hàng, bỏ qua nếu trùng."""
+    """Lưu thêm một fact mới có nguồn và ngày cho khách hàng; giữ tối đa max_facts fact gần nhất."""
     cid = normalize_customer_id(customer_id)
     fact_clean = fact.strip()
     if not cid or not fact_clean:
@@ -55,5 +57,7 @@ def save_customer_fact(
         return None
 
     existing.append(record)
+    if len(existing) > max_facts:
+        store[cid] = existing[-max_facts:]
     _write_all_memory(store)
     return record

@@ -27,3 +27,11 @@ class IntentClassification(BaseModel):
     phone: Optional[str] = Field(
         default=None, description="Số điện thoại đặt vé (VD: 0900000001)"
     )
+    user_facts: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Các sở thích hoặc lưu ý lâu dài khách vừa nêu "
+            "(VD: 'thích ngồi ghế cửa sổ', 'đi cùng trẻ sơ sinh', 'cần xuất hóa đơn VAT'). "
+            "Để rỗng nếu không có."
+        ),
+    )

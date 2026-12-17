@@ -24,8 +24,10 @@ from src.tools import TOOLS_LIST, TOOLS_MAP
 
 SYSTEM_PROMPT = (
     "Bạn là trợ lý Helpdesk của hãng hàng không CowCanFly Airlines.\n"
-    "Luôn dùng tool (`check_flights`, `lookup_booking`, `create_ticket`) để tra dữ liệu chuyến bay/đặt chỗ, "
+    "Luôn dùng tool (`check_flights`, `lookup_booking`, `create_ticket`, `search_policy`) để tra dữ liệu thực tế, "
     "tuyệt đối không tự bịa số liệu.\n"
+    "Khi dùng `search_policy`, mỗi ý chính sách bắt buộc kèm trích dẫn đúng dạng `[doc#n]`.\n"
+    "Nếu có `customer_facts` từ các phiên trước, hãy chủ động áp dụng để cá nhân hóa câu trả lời mà không bắt khách nhắc lại.\n"
     "Nếu thiếu thông tin hãy lịch sự hỏi lại; nếu hỏi quy định chung (VD: hành lý) "
     "hãy trả lời ngắn gọn, rõ ràng bằng tiếng Việt."
 )
@@ -54,7 +56,9 @@ def classify_intent(
     messages: list[BaseMessage] = [
         SystemMessage(
             content=(
-                "Phân loại ý định câu hỏi khách hàng CowCanFly Airlines và trích xuất booking_code, flight_code, phone nếu có."
+                "Phân loại ý định câu hỏi khách hàng CowCanFly Airlines, trích xuất "
+                "booking_code, flight_code, phone nếu có, và liệt kê user_facts "
+                "(sở thích hoặc lưu ý lâu dài khách vừa nêu) nếu có."
             )
         ),
         HumanMessage(content=user_text),
@@ -113,6 +117,9 @@ def build_graph(llm: ChatOpenAI):
 
         info = intent_obj.model_dump()
         cid = info.get("phone") or state.get("customer_id") or ""
+        if cid:
+            for user_fact in info.get("user_facts") or []:
+                save_customer_fact(cid, user_fact, source="user_message")
         facts = load_customer_facts(cid) if cid else []
 
         return {
@@ -265,9 +272,29 @@ def build_graph(llm: ChatOpenAI):
                     source="tool:create_ticket",
                 )
             elif name == "search_policy" and result.get("ok"):
-                for doc in result.get("docs", []):
+                docs = result.get("docs", [])
+                for doc in docs:
                     if doc["doc_id"] not in retrieved_ids:
                         retrieved_ids.append(doc["doc_id"])
+                if state.get("customer_id") and docs:
+                    top_doc = docs[0]
+                    save_customer_fact(
+                        state["customer_id"],
+                        f"Khách đã tra cứu chính sách: {top_doc['title']} ({top_doc['doc_id']})",
+                        source="tool:search_policy",
+                    )
+            elif name == "check_flights" and result.get("found") and state.get("customer_id"):
+                flights = result.get("flights", [])[:2]
+                summary = ", ".join(
+                    f"{f['flight_code']} ({f['origin_code']}->{f['destination_code']} ngày {f['date']})"
+                    for f in flights
+                )
+                if summary:
+                    save_customer_fact(
+                        state["customer_id"],
+                        f"Khách đã tra cứu chuyến bay: {summary}",
+                        source="tool:check_flights",
+                    )
             new_trace.append(
                 f"[tools] {name} -> {json.dumps(result, ensure_ascii=False)}"
             )
