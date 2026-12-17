@@ -1,0 +1,55 @@
+Câu hỏi 1: Tìm chuyến bay từ HCM (SGN) đi Đà Nẵng (DAD) ngày 15/12 buổi sáng và cho biết còn bao nhiêu ghế trống?
+Intent: {"intent": "search_flight", "booking_code": null, "flight_code": null, "phone": null}
+Steps: 2/5 | Stop reason: done
+Trace:
+  [classify] {"intent": "search_flight", "booking_code": null, "flight_code": null, "phone": null}
+  [agent step 1] call -> check_flights({'origin': 'SGN', 'destination': 'DAD', 'date': '15/12', 'time_slot': 'sáng'})
+  [tools] check_flights -> {"found": true, "count": 2, "flights": [{"flight_code": "CCF101", "origin_code": "SGN", "origin_city": "TP.HCM", "destination_code": "DAD", "destination_city": "Đà Nẵng", "date": "2026-12-15", "departure_time": "07:30", "arrival_time": "08:55", "time_slot": "morning", "seats_available": 14, "price_vnd": 1450000, "status": "on_time"}, {"flight_code": "CCF102", "origin_code": "SGN", "origin_city": "TP.HCM", "destination_code": "DAD", "destination_city": "Đà Nẵng", "date": "2026-12-15", "departure_time": "10:15", "arrival_time": "11:40", "time_slot": "morning", "seats_available": 6, "price_vnd": 1590000, "status": "on_time"}]}
+  [agent step 2] final_answer
+Trả lời:
+Chào bạn, mình đã tìm được **2 chuyến bay** từ TP.HCM (SGN) đi Đà Nẵng (DAD) vào buổi sáng ngày 15/12:
+
+| Mã chuyến | Giờ khởi hành | Giờ đến | Ghế trống | Giá vé | Trạng thái |
+|-----------|--------------|---------|-----------|--------|------------|
+| **CCF101** | 07:30 | 08:55 | 14 ghế | 1.450.000₫ | Đúng giờ |
+| **CCF102** | 10:15 | 11:40 | 6 ghế | 1.590.000₫ | Đúng giờ |
+
+Bạn muốn đặt vé chuyến nào, hay cần mình hỗ trợ thêm thông tin gì không ạ?
+
+Câu hỏi 2: Kiểm tra tình trạng vé của tôi với mã đặt chỗ CCF8899.
+Intent: {"intent": "check_flight_status", "booking_code": "CCF8899", "flight_code": null, "phone": null}
+Steps: 2/5 | Stop reason: done
+Trace:
+  [classify] {"intent": "check_flight_status", "booking_code": "CCF8899", "flight_code": null, "phone": null}
+  [agent step 1] call -> lookup_booking({'booking_code': 'CCF8899'})
+  [tools] lookup_booking -> {"found": true, "count": 1, "bookings": [{"booking_code": "CCF8899", "passenger_name": "Nguyễn Văn An", "phone": "0900000001", "flight_code": "CCF101", "route": "SGN -> DAD", "date": "2026-12-15", "departure_time": "07:30", "seat_class": "Economy Flex", "seat_number": "14A", "price_vnd": 1850000, "refundable": true, "status": "confirmed"}]}
+  [agent step 2] final_answer
+Trả lời:
+Chào anh/chị,
+
+Tôi đã tra cứu mã đặt chỗ **CCF8899** và xin thông báo tình trạng vé như sau:
+
+- **Hành khách:** Nguyễn Văn An
+- **Số điện thoại:** 0900000001
+- **Chuyến bay:** CCF101
+- **Tuyến bay:** SGN → DAD (TP.HCM → Đà Nẵng)
+- **Ngày bay:** 15/12/2026
+- **Giờ khởi hành:** 07:30
+- **Hạng vé:** Economy Flex
+- **Số ghế:** 14A
+- **Giá vé:** 1.850.000 VNĐ
+- **Chính sách hoàn vé:** Được hoàn
+- **Trạng thái:** ✅ **Đã xác nhận (Confirmed)**
+
+Vé của anh/chị đã được xác nhận và sẵn sàng cho chuyến bay. Anh/chị cần hỗ trợ thêm gì không ạ?
+
+Câu hỏi 3: Hành lý xách tay CowCanFly Airlines được mang tối đa bao nhiêu kg?
+Intent: {"intent": "general_faq", "booking_code": null, "flight_code": null, "phone": null}
+Steps: 1/5 | Stop reason: done
+Trace:
+  [classify] {"intent": "general_faq", "booking_code": null, "flight_code": null, "phone": null}
+  [agent step 1] final_answer
+Trả lời:
+Hành lý xách tay của CowCanFly Airlines được mang tối đa **7 kg** (kích thước tối đa 55 x 35 x 23 cm).
+
+Nếu bạn cần thêm thông tin về hành lý ký gửi hoặc quy định cụ thể cho hạng vé, hãy cho tôi biết nhé!

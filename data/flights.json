@@ -1,6 +1,6 @@
 [
   {
-    "flight_code": "VN120",
+    "flight_code": "CCF101",
     "origin_code": "SGN",
     "origin_city": "TP.HCM",
     "destination_code": "DAD",
@@ -10,10 +10,11 @@
     "arrival_time": "08:55",
     "time_slot": "morning",
     "seats_available": 14,
+    "price_vnd": 1450000,
     "status": "on_time"
   },
   {
-    "flight_code": "VN122",
+    "flight_code": "CCF102",
     "origin_code": "SGN",
     "origin_city": "TP.HCM",
     "destination_code": "DAD",
@@ -23,10 +24,11 @@
     "arrival_time": "11:40",
     "time_slot": "morning",
     "seats_available": 6,
+    "price_vnd": 1590000,
     "status": "on_time"
   },
   {
-    "flight_code": "VN124",
+    "flight_code": "CCF103",
     "origin_code": "SGN",
     "origin_city": "TP.HCM",
     "destination_code": "DAD",
@@ -36,10 +38,11 @@
     "arrival_time": "16:10",
     "time_slot": "afternoon",
     "seats_available": 22,
+    "price_vnd": 1350000,
     "status": "on_time"
   },
   {
-    "flight_code": "VN126",
+    "flight_code": "CCF104",
     "origin_code": "SGN",
     "origin_city": "TP.HCM",
     "destination_code": "DAD",
@@ -49,10 +52,11 @@
     "arrival_time": "20:45",
     "time_slot": "evening",
     "seats_available": 0,
+    "price_vnd": 1650000,
     "status": "sold_out"
   },
   {
-    "flight_code": "VN210",
+    "flight_code": "CCF201",
     "origin_code": "SGN",
     "origin_city": "TP.HCM",
     "destination_code": "HAN",
@@ -62,10 +66,11 @@
     "arrival_time": "10:10",
     "time_slot": "morning",
     "seats_available": 18,
+    "price_vnd": 2150000,
     "status": "on_time"
   },
   {
-    "flight_code": "VN214",
+    "flight_code": "CCF202",
     "origin_code": "SGN",
     "origin_city": "TP.HCM",
     "destination_code": "HAN",
@@ -75,10 +80,25 @@
     "arrival_time": "18:40",
     "time_slot": "afternoon",
     "seats_available": 9,
+    "price_vnd": 2290000,
     "status": "delayed_15m"
   },
   {
-    "flight_code": "VN310",
+    "flight_code": "CCF203",
+    "origin_code": "SGN",
+    "origin_city": "TP.HCM",
+    "destination_code": "HAN",
+    "destination_city": "Hà Nội",
+    "date": "2026-12-17",
+    "departure_time": "20:15",
+    "arrival_time": "22:25",
+    "time_slot": "evening",
+    "seats_available": 27,
+    "price_vnd": 1890000,
+    "status": "on_time"
+  },
+  {
+    "flight_code": "CCF301",
     "origin_code": "HAN",
     "origin_city": "Hà Nội",
     "destination_code": "DAD",
@@ -88,6 +108,63 @@
     "arrival_time": "10:30",
     "time_slot": "morning",
     "seats_available": 31,
+    "price_vnd": 1420000,
+    "status": "on_time"
+  },
+  {
+    "flight_code": "CCF302",
+    "origin_code": "HAN",
+    "origin_city": "Hà Nội",
+    "destination_code": "DAD",
+    "destination_city": "Đà Nẵng",
+    "date": "2026-12-17",
+    "departure_time": "15:20",
+    "arrival_time": "16:40",
+    "time_slot": "afternoon",
+    "seats_available": 12,
+    "price_vnd": 1490000,
+    "status": "on_time"
+  },
+  {
+    "flight_code": "CCF401",
+    "origin_code": "SGN",
+    "origin_city": "TP.HCM",
+    "destination_code": "PQC",
+    "destination_city": "Phú Quốc",
+    "date": "2026-12-16",
+    "departure_time": "08:40",
+    "arrival_time": "09:45",
+    "time_slot": "morning",
+    "seats_available": 19,
+    "price_vnd": 1180000,
+    "status": "on_time"
+  },
+  {
+    "flight_code": "CCF402",
+    "origin_code": "HAN",
+    "origin_city": "Hà Nội",
+    "destination_code": "PQC",
+    "destination_city": "Phú Quốc",
+    "date": "2026-12-17",
+    "departure_time": "13:15",
+    "arrival_time": "15:25",
+    "time_slot": "afternoon",
+    "seats_available": 8,
+    "price_vnd": 2450000,
+    "status": "on_time"
+  },
+  {
+    "flight_code": "CCF502",
+    "origin_code": "SGN",
+    "origin_city": "TP.HCM",
+    "destination_code": "CXR",
+    "destination_city": "Nha Trang",
+    "date": "2026-12-16",
+    "departure_time": "18:30",
+    "arrival_time": "19:40",
+    "time_slot": "evening",
+    "seats_available": 15,
+    "price_vnd": 1120000,
     "status": "on_time"
   }
 ]
