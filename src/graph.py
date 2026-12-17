@@ -18,9 +18,9 @@ from langgraph.graph import END, StateGraph
 from langgraph.graph.message import add_messages
 
 from src.memory import load_customer_facts, save_customer_fact
+from src.rag import verify_citations
 from src.schemas import IntentClassification
 from src.tools import TOOLS_LIST, TOOLS_MAP
-from src.rag import verify_citations
 
 SYSTEM_PROMPT = (
     "Bạn là trợ lý Helpdesk của hãng hàng không CowCanFly Airlines.\n"
@@ -159,8 +159,11 @@ def build_graph(llm: ChatOpenAI):
             allowed_ids = state.get("retrieved_doc_ids", [])
 
             if allowed_ids:
-                ok_cite, cited, cite_err = verify_citations(str(ai_msg.content), allowed_ids)
+                ok_cite, cited, cite_err = verify_citations(
+                    str(ai_msg.content), allowed_ids
+                )
                 if not ok_cite and next_step < state["max_steps"]:
+                    extra_trace.append(f"[agent step {next_step}] citation_retry: {cite_err}")
                     retry_msgs = [
                         *full_msgs,
                         ai_msg,
@@ -173,7 +176,9 @@ def build_graph(llm: ChatOpenAI):
                     ]
                     ai_msg = llm.invoke(retry_msgs)
                     next_step += 1
-                    ok_cite, cited, cite_err = verify_citations(str(ai_msg.content), allowed_ids)
+                    ok_cite, cited, cite_err = verify_citations(
+                        str(ai_msg.content), allowed_ids
+                    )
 
                 extra_trace.append(
                     f"[citation_check] ok={ok_cite} cited={cited} err={cite_err}"
@@ -191,14 +196,18 @@ def build_graph(llm: ChatOpenAI):
                         ],
                         "step": next_step,
                         "stop_reason": "citation_failed",
-                        "trace": state["trace"] + extra_trace + [f"[agent step {next_step}] STOPPED: citation_failed"],
+                        "trace": state["trace"]
+                        + extra_trace
+                        + [f"[agent step {next_step}] STOPPED: citation_failed"],
                     }
-            
+
             return {
                 "messages": [ai_msg],
                 "step": next_step,
                 "stop_reason": "done",
-                "trace": state["trace"] + extra_trace + [f"[agent step {next_step}] final_answer"],
+                "trace": state["trace"]
+                + extra_trace
+                + [f"[agent step {next_step}] final_answer"],
             }
 
         calls_str = ", ".join(f"{c['name']}({c['args']})" for c in ai_msg.tool_calls)
@@ -269,7 +278,12 @@ def build_graph(llm: ChatOpenAI):
                 )
             )
 
-        return {"messages": tool_msgs, "seen_calls": seen, "trace": new_trace, "retrieved_doc_ids": retrieved_ids}
+        return {
+            "messages": tool_msgs,
+            "seen_calls": seen,
+            "trace": new_trace,
+            "retrieved_doc_ids": retrieved_ids,
+        }
 
     def route_after_agent(state: AgentState) -> str:
         if state.get("stop_reason"):
