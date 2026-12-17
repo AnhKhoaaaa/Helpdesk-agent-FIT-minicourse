@@ -1,0 +1,10 @@
+[
+  {"query": "Hành lý xách tay hạng Economy được mang tối đa bao nhiêu kg?", "expected_doc_id": "doc#1"},
+  {"query": "Pin sạc dự phòng có được để trong hành lý ký gửi không?", "expected_doc_id": "doc#1"},
+  {"query": "Phí hoàn vé hạng Economy Flex và Business là bao nhiêu?", "expected_doc_id": "doc#2"},
+  {"query": "Vé hạng Economy có được đổi ngày bay hay đổi tên hành khách không?", "expected_doc_id": "doc#3"},
+  {"query": "Quầy làm thủ tục check-in tại sân bay đóng trước giờ bay bao lâu?", "expected_doc_id": "doc#4"},
+  {"query": "Phụ nữ mang thai 32 tuần cần giấy tờ gì khi đi máy bay?", "expected_doc_id": "doc#5"},
+  {"query": "Chuyến bay bị trễ trên 4 tiếng có được hoàn tiền vé Economy không?", "expected_doc_id": "doc#6"},
+  {"query": "Số tổng đài CSKH hoạt động 24/7 là số nào và phản hồi ticket mất bao lâu?", "expected_doc_id": "doc#7"}
+]
