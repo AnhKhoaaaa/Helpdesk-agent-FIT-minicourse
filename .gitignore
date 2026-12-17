@@ -3,3 +3,10 @@
 __pycache__/
 *.pyc
 *.pdf
+data/customer_memory.json
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+.vscode/
+.pytest_cache/
