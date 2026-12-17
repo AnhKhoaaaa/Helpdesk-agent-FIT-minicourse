@@ -10,10 +10,21 @@ from typing import Any
 
 from src.config import POLICIES_DIR
 
+VI_STOPWORDS = {
+    "là", "và", "của", "cho", "bao", "nhiêu", "nào", "không",
+    "có", "khi", "được", "mất", "từ", "với", "ở", "trong",
+    "hay", "số", "gì", "để", "tại", "lâu", "bằng",
+}
 
 def _tokenize(text: str) -> list[str]:
-    """Tách từ đơn giản hỗ trợ tiếng Việt có dấu."""
-    return re.findall(r"[0-9a-zA-ZÀ-ỹ]+", text.lower())
+    """Tách từ tiếng Việt, lọc stop-words và bổ sung bigram (cụm 2 từ)."""
+    words = [
+        w
+        for w in re.findall(r"[0-9a-zA-ZÀ-ỹ]+", text.lower())
+        if w not in VI_STOPWORDS
+    ]
+    bigrams = [f"{words[i]}_{words[i + 1]}" for i in range(len(words) - 1)]
+    return words + bigrams
 
 
 def load_policy_docs() -> list[dict[str, str]]:
