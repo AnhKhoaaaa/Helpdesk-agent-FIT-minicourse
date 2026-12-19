@@ -17,6 +17,7 @@ class IntentClassification(BaseModel):
         "missing_info",
         "general_faq",
         "create_ticket",
+        "refund_exchange",
     ] = Field(description="Ý định chính của câu hỏi khách hàng")
     booking_code: Optional[str] = Field(
         default=None, description="Mã đặt chỗ (VD: CCF8899)"
