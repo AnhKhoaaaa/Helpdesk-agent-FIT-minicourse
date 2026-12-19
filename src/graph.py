@@ -36,7 +36,6 @@ SYSTEM_PROMPT = (
     "Nếu người dùng xác nhận hoàn trả vé thì dùng tool `process_refund`. "
     "Trong toàn bộ câu trả lời, không đưa các thông tin kỹ thuật (refundable, lookup_booking,...) vào."
 )
-HIGH_RISK_TOOLS = {"process_refund"}
 
 class AgentState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
@@ -304,9 +303,9 @@ def build_graph(llm: ChatOpenAI):
                         "hint": "Thông báo lịch sự cho khách rằng yêu cầu chưa được phê duyệt và không có thay đổi nào được ghi nhận.",
                     }
                     log_audit_event(
-                        event="tool_call",
+                        event="approval",
                         thread_id=state.get("thread_id", "default"),
-                        details={"tool": name, "args": args, "ok": result.get("ok", result.get("found"))},
+                        details={"tool": name, "args": args, "approved": False},
                     )
 
                     new_trace.append(f"[approval] REJECTED {name}({args})")
@@ -317,8 +316,12 @@ def build_graph(llm: ChatOpenAI):
                         )
                     )
                     continue
+                log_audit_event(
+                    event="approval",
+                    thread_id=state.get("thread_id", "default"),
+                    details={"tool": name, "args": args, "approved": True},
+                )
                 new_trace.append(f"[approval] APPROVED {name}({args})")
-
             result = (
                 TOOLS_MAP[name].invoke(args)
                 if name in TOOLS_MAP
@@ -376,11 +379,11 @@ def build_graph(llm: ChatOpenAI):
                     tool_call_id=call["id"],
                 )
             )
-        log_audit_event(
-            event="tool_call",
-            thread_id=state.get("thread_id", "default"),
-            details={"tool": name, "args": args, "ok": result.get("ok", result.get("found"))},
-        )
+            log_audit_event(
+                event="tool_call",
+                thread_id=state.get("thread_id", "default"),
+                details={"tool": name, "args": args, "ok": result.get("ok", result.get("found"))},
+            )
         return {
             "messages": tool_msgs,
             "seen_calls": seen,

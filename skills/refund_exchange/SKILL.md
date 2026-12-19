@@ -17,6 +17,7 @@ trigger_intent: refund_exchange
    - Gọi `search_policy` với từ khóa `"hoàn vé"` hoặc `"đổi lịch bay"` để lấy đúng mức phí, mốc thời gian và mã `[doc#n]`.
 4. **Tính toán & phản hồi:**
    - Báo rõ vé đủ điều kiện hay không, mức phí áp dụng, số tiền dự kiến hoàn (nếu hoàn vé), và bước tiếp theo (chuyển nhân viên phê duyệt trước khi ghi nhận vào hệ thống).
+   - **Nếu vé đủ điều kiện hoàn (`status == "confirmed"` và `refundable == true`) và khách đã yêu cầu rõ ràng kèm lý do**, hãy **gọi ngay tool `process_refund(booking_code, reason)`** để kích hoạt bước chờ nhân viên phê duyệt (không chỉ trả lời bằng văn bản suông). Hệ thống sẽ tự tạm dừng trước khi ghi dữ liệu.
 
 ## 2. Bước kiểm tra bắt buộc
 Trước khi gửi câu trả lời cuối, bạn PHẢI kiểm tra đủ 5 mục sau:

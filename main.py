@@ -31,7 +31,7 @@ def help_desk(
     interactive: bool = False, max_steps: int = 5, max_repeats: int = 2
 ) -> None:
     """Chạy Helpdesk Agent theo 2 chế độ:
-    - interactive=False (mặc định): chạy 3 câu hỏi mẫu và lưu output vào runs/buoi1.txt.
+    - interactive=False (mặc định): chạy 3 câu hỏi mẫu và lưu output vào runs/demo_sample.txt.
     - interactive=True (truyền -i / --interactive): chờ người dùng nhập câu hỏi liên tục.
     """
     llm = get_llm()
@@ -90,7 +90,7 @@ def help_desk(
 
     full_output = "\n".join(blocks)
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
-    out_path = RUNS_DIR / "buoi1.txt"
+    out_path = RUNS_DIR / "demo_sample.txt"
     out_path.write_text(full_output, encoding="utf-8")
     print(full_output)
 

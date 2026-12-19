@@ -3,8 +3,6 @@
 __pycache__/
 *.pyc
 *.pdf
-data/customer_memory.json
-data/tickets.json
 *.db
 *.db-shm
 *.db-wal

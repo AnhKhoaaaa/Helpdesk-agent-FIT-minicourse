@@ -1,0 +1,59 @@
+Câu hỏi 1: Tìm chuyến bay từ HCM (SGN) đi Đà Nẵng (DAD) ngày 15/12 buổi sáng và cho biết còn bao nhiêu ghế trống?
+Intent: {"intent": "search_flight", "booking_code": null, "flight_code": null, "phone": null, "user_facts": []}
+Steps: 2/5 | Stop reason: done
+Trace:
+  [classify retries=0 facts=0] {"intent": "search_flight", "booking_code": null, "flight_code": null, "phone": null, "user_facts": []}
+  [agent step 1] call -> check_flights({'origin': 'SGN', 'destination': 'DAD', 'date': '15/12', 'time_slot': 'sáng'})
+  [tools] check_flights -> {"found": true, "count": 2, "flights": [{"flight_code": "CCF101", "origin_code": "SGN", "origin_city": "TP.HCM", "destination_code": "DAD", "destination_city": "Đà Nẵng", "date": "2026-12-15", "departure_time": "07:30", "arrival_time": "08:55", "time_slot": "morning", "seats_available": 14, "price_vnd": 1450000, "status": "on_time"}, {"flight_code": "CCF102", "origin_code": "SGN", "origin_city": "TP.HCM", "destination_code": "DAD", "destination_city": "Đà Nẵng", "date": "2026-12-15", "departure_time": "10:15", "arrival_time": "11:40", "time_slot": "morning", "seats_available": 6, "price_vnd": 1590000, "status": "on_time"}]}
+  [agent step 2] final_answer
+Trả lời:
+Dạ, có **2 chuyến bay** từ TP.HCM (SGN) đi Đà Nẵng (DAD) vào buổi sáng ngày 15/12:
+
+| Chuyến | Giờ khởi hành | Giờ đến | Ghế trống | Giá vé | Trạng thái |
+|--------|--------------|---------|-----------|--------|------------|
+| **CCF101** | 07:30 | 08:55 | 14 ghế | 1.450.000₫ | Đúng giờ |
+| **CCF102** | 10:15 | 11:40 | 6 ghế | 1.590.000₫ | Đúng giờ |
+
+Chuyến **CCF101** khởi hành sớm hơn và còn nhiều ghế trống hơn (14 ghế), giá cũng mềm hơn. Nếu anh/chị muốn, em có thể hỗ trợ đặt chỗ hoặc tra cứu thêm thông tin chi tiết nhé! 🛫
+
+Câu hỏi 2: Kiểm tra tình trạng vé của tôi với mã đặt chỗ CCF8899.
+Intent: {"intent": "check_flight_status", "booking_code": "CCF8899", "flight_code": null, "phone": null, "user_facts": []}
+Steps: 2/5 | Stop reason: done
+Trace:
+  [classify retries=0 facts=0] {"intent": "check_flight_status", "booking_code": "CCF8899", "flight_code": null, "phone": null, "user_facts": []}
+  [agent step 1] call -> lookup_booking({'booking_code': 'CCF8899'})
+  [tools] lookup_booking -> {"found": true, "count": 1, "bookings": [{"booking_code": "CCF8899", "passenger_name": "Nguyễn Văn An", "phone": "0900000001", "flight_code": "CCF101", "route": "SGN -> DAD", "date": "2026-12-15", "departure_time": "07:30", "seat_class": "Economy Flex", "seat_number": "14A", "price_vnd": 1850000, "refundable": true, "status": "confirmed"}]}
+  [agent step 2] final_answer
+Trả lời:
+Chào anh/chị, đây là thông tin vé của anh/chị với mã đặt chỗ **CCF8899**:
+
+- **Hành khách:** Nguyễn Văn An
+- **Chuyến bay:** CCF101
+- **Tuyến bay:** TP. Hồ Chí Minh (SGN) → Đà Nẵng (DAD)
+- **Ngày bay:** 15/12/2026
+- **Giờ khởi hành:** 07:30
+- **Hạng vé:** Economy Flex
+- **Số ghế:** 14A
+- **Giá vé:** 1.850.000 VNĐ
+- **Trạng thái:** ✅ **Đã xác nhận (Confirmed)**
+
+Vé của anh/chị đã được xác nhận và sẵn sàng cho chuyến bay. Anh/chị có cần hỗ trợ thêm gì không? (Ví dụ: đổi lịch, hoàn vé, hoặc tra cứu quy định hành lý...)
+
+Câu hỏi 3: Hành lý xách tay CowCanFly Airlines được mang tối đa bao nhiêu kg?
+Intent: {"intent": "general_faq", "booking_code": null, "flight_code": null, "phone": null, "user_facts": []}
+Steps: 2/5 | Stop reason: done
+Trace:
+  [classify retries=0 facts=0] {"intent": "general_faq", "booking_code": null, "flight_code": null, "phone": null, "user_facts": []}
+  [agent step 1] call -> search_policy({'query': 'hành lý xách tay giới hạn cân nặng kg'})
+  [tools] search_policy -> {"ok": true, "count": 3, "docs": [{"doc_id": "doc#1", "filename": "01_hanh_ly_xach_tay_va_ky_gui.md", "title": "Chính sách hành lý xách tay và ký gửi - CowCanFly Airlines", "content": "# Chính sách hành lý xách tay và ký gửi - CowCanFly Airlines\n\n## 1. Hành lý xách tay\n- **Hạng Economy & Economy Flex:** Hành khách được mang tối đa **1 kiện hành lý xách tay chính (≤ 7 kg)** và 1 túi đồ cá nhân nhỏ (≤ 3 kg), tổng trọng lượng không vượt quá **10 kg**.\n- **Hạng Business:** Hành khách được mang tối đa **2 kiện hành lý xách tay**, tổng trọng lượng không vượt quá **14 kg**.\n- Kích thước tối đa mỗi kiện xách tay chính: **56cm x 36cm x 23cm**.\n\n## 2. Hành lý ký gửi tiêu chuẩn\n- **Hạng Economy:** Không bao gồm hành lý ký gửi miễn phí (có thể mua thêm gói 15 kg hoặc 23 kg trước giờ bay 4 tiếng).\n- **Hạng Economy Flex:** Miễn phí **1 kiện 23 kg** hành lý ký gửi.\n- **Hạng Business:** Miễn phí **2 kiện, mỗi kiện tối đa 23 kg** (tổng 46 kg hành lý ký gửi).\n\n## 3. Vật phẩm bị cấm mang lên khoang hành khách\n- Chất lỏng vượt quá 100 ml/chai khi qua soi chiếu an ninh nội địa (trừ sữa trẻ em và thuốc kê đơn).\n- Pin sạc dự phòng dung lượng trên 160 Wh tuyệt đối không được mang lên máy bay; pin dưới 100 Wh chỉ được để trong hành lý xách tay, không được ký gửi.", "score": 5.7538}, {"doc_id": "doc#6", "filename": "06_xu_ly_chuyen_bay_tre_va_huy.md", "title": "Chính sách xử lý chuyến bay trễ và hủy - CowCanFly Airlines", "content": "# Chính sách xử lý chuyến bay trễ và hủy - CowCanFly Airlines\n\n## 1. Chuyến bay bị chậm (Delay)\n- **Chậm từ 15 phút đến dưới 2 tiếng:** Hãng thông báo qua SMS/Email và cập nhật trạng thái (`delayed_15m`, ...) trên hệ thống tra cứu.\n- **Chậm từ 2 tiếng trở lên:** Hành khách được phục vụ nước uống và suất ăn nhẹ miễn phí tại phòng chờ, hoặc hỗ trợ đổi miễn phí sang chuyến gần nhất còn chỗ.\n- **Chậm từ 4 tiếng trở lên hoặc hủy chuyến:** Hành khách có quyền yêu cầu **hoàn 100% giá vé** kể cả với hạng vé Economy.\n\n## 2. Chuyến bay hết chỗ (Sold Out)\n- Các chuyến có `seats_available = 0` (`status: sold_out`) không nhận đặt chỗ mới.\n- Hành khách có thể tạo ticket hỗ trợ để được gợi ý chuyến kế tiếp trong ngày hoặc thêm vào danh sách chờ ưu tiên.", "score": 0.5695}, {"doc_id": "doc#4", "filename": "04_thu_tuc_check_in.md", "title": "Quy định làm thủ tục (Check-in) - CowCanFly Airlines", "content": "# Quy định làm thủ tục (Check-in) - CowCanFly Airlines\n\n## 1. Thời gian mở và đóng quầy làm thủ tục\n- **Quầy tại sân bay:** Mở trước giờ khởi hành dự kiến **2 tiếng** và đóng trước giờ khởi hành **40 phút** đối với các chuyến bay nội địa.\n- **Cửa ra máy bay (Boarding Gate):** Đóng trước giờ khởi hành **15 phút**. Hành khách có mặt sau thời điểm này có thể bị từ chối vận chuyển.\n\n## 2. Check-in trực tuyến (Online Check-in)\n- Áp dụng từ **24 tiếng đến 1 tiếng** trước giờ khởi hành qua website hoặc ứng dụng CowCanFly.\n- Hành khách không có hành lý ký gửi có thể đi thẳng tới khu vực soi chiếu an ninh bằng thẻ lên máy bay điện tử.\n\n## 3. Giấy tờ tùy thân hợp lệ\n- Công dân Việt Nam từ 14 tuổi trở lên: Căn cước công dân (CCCD), Hộ chiếu hoặc tài khoản VNeID mức độ 2 còn hạn sử dụng.\n- Trẻ em dưới 14 tuổi: Giấy khai sinh bản gốc hoặc bản sao trích lục có dấu đỏ.", "score": 0.0406}]}
+  [citation_check] ok=True cited=['doc#1', 'doc#1', 'doc#1'] err=None
+  [agent step 2] final_answer
+Trả lời:
+Hành lý xách tay của CowCanFly Airlines được quy định như sau:
+
+- **Hạng Economy & Economy Flex:** Tối đa **1 kiện chính (≤ 7 kg)** + 1 túi đồ cá nhân nhỏ (≤ 3 kg), tổng không vượt quá **10 kg** [doc#1].
+- **Hạng Business:** Tối đa **2 kiện**, tổng không vượt quá **14 kg** [doc#1].
+
+Kích thước tối đa mỗi kiện xách tay chính: **56cm x 36cm x 23cm** [doc#1].
+
+Bạn cần tôi hỗ trợ thêm về hành lý ký gửi hay quy định nào khác không?
