@@ -1,5 +1,7 @@
 # Project Helpdesk Agent · CowCanFly Airlines
 
+> [Xem video demo (DEMO.mp4)](./DEMO.mp4)
+
 ## 1. Doanh nghiệp hư cấu & Phạm vi yêu cầu
 - **Doanh nghiệp:** **CowCanFly Airlines** (dữ liệu nằm trong `data/flights.json`, `data/bookings.json`, `data/tickets.json` và `data/policies/`).
 - **Quy mô dữ liệu:** **12** chuyến bay (`CCF101`–`CCF502`), **22** đơn đặt chỗ (`CCF8899`, `CCF1001`–`CCF1021`), **7** tài liệu chính sách & FAQ.
@@ -33,17 +35,10 @@ Bước phân loại gọi `with_structured_output(IntentClassification, include
 | `process_refund(booking_code, reason)` | Mức 3 (Rủi ro cao, bắt buộc duyệt) | `data/bookings.json` | Cập nhật trạng thái vé sang `refunded` sau khi nhân viên phê duyệt |
 
 ## 4. Kiến trúc hệ thống (`src/graph.py`)
+![Kiến trúc hệ thống Helpdesk Agent](./Helpdesk-Agent.png)
+
 Luồng xử lý gồm 3 node trên LangGraph `StateGraph`, dùng `MemorySaver` làm checkpointer và ghi vết đầy đủ qua `trace`:
 
-```text
-START ─► classify_intent ─► agent ──(có tool_calls)──► tools
-           │                  │  ▲                       │
-   (injection_blocked /       │  └──(hợp lệ, quay lại)───┘
-    classification_failed)    │                          │
-           ▼                  ▼                          ▼
-          END ◄──(done / budget_exhausted /      (loop_detected /
-                  citation_failed)                interrupt duyệt)
-```
 
 - **Guardrails & Audit Log (`src/guardrails.py`):** Kiểm tra mẫu Prompt Injection (vượt quyền, tiết lộ system prompt/API key, bỏ qua bước duyệt) ngay từ đầu . Mọi sự kiện chặn, phê duyệt và lời gọi tool đều được ghi dạng JSONL vào `runs/audit_log.jsonl`; các chuỗi nhạy cảm dạng khóa API được tự động thay bằng `[REDACTED]`.
 - **Ngân sách & phát hiện lặp:** Trước mỗi lượt gọi LLM, node `agent` kiểm tra `step >= max_steps`. Node `tools` theo dõi `tool_name:{sorted_args}` để phân biệt tool bị trùng và ngắt nếu lặp vượt `max_repeats`.
@@ -114,6 +109,8 @@ Lab01/
 ├── requirements.txt            # Danh sách thư viện Python
 ├── .env.example                # Mẫu biến môi trường
 ├── .gitignore
+├── Helpdesk-Agent.png          # Sơ đồ kiến trúc hệ thống
+├── DEMO.mp4                    # Video demo hệ thống
 └── README.md
 ```
 
