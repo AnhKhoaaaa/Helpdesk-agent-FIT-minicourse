@@ -183,5 +183,88 @@ def search_policy(
     return {"ok": True, "count": len(docs), "docs": docs}
 
 
-TOOLS_LIST = [lookup_booking, check_flights, create_ticket, search_policy]
+REFUND_FEE_VND = {
+    "Economy Flex": 300_000,
+    "Business": 200_000,
+}
+
+
+@tool
+def process_refund(booking_code: str, reason: str) -> dict[str, Any]:
+    """Thực hiện hoàn vé và cập nhật trạng thái trong data/bookings.json (CHỈ chạy sau khi nhân viên duyệt).
+
+    Tool Contract:
+    1. Mục đích: Ghi nhận hoàn tiền cho mã đặt chỗ đủ điều kiện hoàn vé.
+    2. Đầu vào:
+       - booking_code: Mã đặt chỗ cần hoàn (VD: 'CCF8899').
+       - reason: Lý do hoàn vé của khách hàng (tối thiểu 5 ký tự).
+    3. Đầu ra:
+       - Thành công: {"ok": True, "booking_code": str, "refund_fee_vnd": int, "refund_amount_vnd": int, "status": "refunded"}
+       - Lỗi: {"ok": False, "error": "...", "hint": "..."}
+    4. Tác dụng phụ: Mức 3 — thay đổi trạng thái vé thành 'refunded' trong data/bookings.json; bắt buộc qua phê duyệt.
+    """
+    code = booking_code.strip().upper()
+    reason_clean = reason.strip()
+    if not code:
+        return {
+            "ok": False,
+            "error": "Thiếu mã đặt chỗ.",
+            "hint": "Yêu cầu khách cung cấp booking_code hợp lệ (VD: CCF8899).",
+        }
+    if len(reason_clean) < 5:
+        return {
+            "ok": False,
+            "error": "Lý do hoàn vé quá ngắn.",
+            "hint": "Cần ghi rõ lý do hoàn vé tối thiểu 5 ký tự.",
+        }
+
+    bookings = load_bookings()
+    target = next(
+        (b for b in bookings if str(b.get("booking_code", "")).upper() == code),
+        None,
+    )
+    if target is None:
+        return {
+            "ok": False,
+            "error": f"Không tìm thấy mã đặt chỗ '{code}'.",
+            "hint": "Dùng lookup_booking để kiểm tra lại mã đặt chỗ.",
+        }
+    if target.get("status") != "confirmed":
+        return {
+            "ok": False,
+            "error": f"Vé '{code}' đang ở trạng thái '{target.get('status')}', không thể hoàn.",
+            "hint": "Chỉ vé ở trạng thái 'confirmed' mới đủ điều kiện hoàn tiền.",
+        }
+    if not target.get("refundable"):
+        return {
+            "ok": False,
+            "error": f"Vé '{code}' hạng '{target.get('seat_class')}' không thuộc diện hoàn tiền.",
+            "hint": "Tra search_policy về chính sách hoàn vé hoặc gợi ý đổi lịch bay.",
+        }
+
+    fee = REFUND_FEE_VND.get(str(target.get("seat_class", "")), 0)
+    refund_amount = max(int(target.get("price_vnd", 0)) - fee, 0)
+    target["status"] = "refunded"
+    target["refund_reason"] = reason_clean
+    target["refund_amount_vnd"] = refund_amount
+    target["refunded_at"] = datetime.now().isoformat(timespec="seconds")
+    save_json("bookings.json", bookings)
+
+    return {
+        "ok": True,
+        "booking_code": code,
+        "refund_fee_vnd": fee,
+        "refund_amount_vnd": refund_amount,
+        "status": "refunded",
+    }
+
+
+TOOLS_LIST = [
+    lookup_booking,
+    check_flights,
+    create_ticket,
+    search_policy,
+    process_refund,
+]
 TOOLS_MAP = {t.name: t for t in TOOLS_LIST}
+HIGH_RISK_TOOLS = {"process_refund"}

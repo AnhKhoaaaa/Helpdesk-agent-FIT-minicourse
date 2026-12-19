@@ -9,7 +9,7 @@ import uuid
 from typing import Any
 
 from src.config import RUNS_DIR, get_llm
-from src.graph import build_graph, run_query
+from src.graph import build_graph, resume_query, run_query
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -61,6 +61,13 @@ def help_desk(
                 max_steps=max_steps,
                 max_repeats=max_repeats,
             )
+
+            while "__interrupt__" in res:
+                req = res["__interrupt__"][0].value
+                print(f"\n[CHỜ NHÂN VIÊN DUYỆT] {req['message']}")
+                ans = input("Phê duyệt thao tác này? (y/n): ").strip().lower()
+                res = resume_query(app, approved=(ans == "y"), thread_id=session_thread)
+
             print("\n" + _format_result(query, res, label="Câu hỏi"))
         return
 

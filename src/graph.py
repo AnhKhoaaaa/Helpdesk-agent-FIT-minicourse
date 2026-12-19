@@ -20,7 +20,9 @@ from langgraph.graph.message import add_messages
 from src.memory import load_customer_facts, save_customer_fact
 from src.rag import verify_citations
 from src.schemas import IntentClassification
-from src.tools import TOOLS_LIST, TOOLS_MAP
+from src.skills import load_skill_for_intent
+from src.tools import TOOLS_LIST, TOOLS_MAP, HIGH_RISK_TOOLS
+from langgraph.types import Command, interrupt
 
 SYSTEM_PROMPT = (
     "Bạn là trợ lý Helpdesk của hãng hàng không CowCanFly Airlines.\n"
@@ -29,9 +31,11 @@ SYSTEM_PROMPT = (
     "Khi dùng `search_policy`, mỗi ý chính sách bắt buộc kèm trích dẫn đúng dạng `[doc#n]`.\n"
     "Nếu có `customer_facts` từ các phiên trước, hãy chủ động áp dụng để cá nhân hóa câu trả lời mà không bắt khách nhắc lại.\n"
     "Nếu thiếu thông tin hãy lịch sự hỏi lại; nếu hỏi quy định chung (VD: hành lý) "
-    "hãy trả lời ngắn gọn, rõ ràng bằng tiếng Việt."
+    "hãy trả lời ngắn gọn, rõ ràng bằng tiếng Việt. "
+    "Nếu người dùng xác nhận hoàn trả vé thì dùng tool `process_refund`. "
+    "Trong toàn bộ câu trả lời, không đưa các thông tin kỹ thuật (refundable, lookup_booking,...) vào."
 )
-
+HIGH_RISK_TOOLS = {"process_refund"}
 
 class AgentState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
@@ -45,6 +49,7 @@ class AgentState(TypedDict):
     customer_id: str
     customer_facts: list[dict[str, str]]
     retrieved_doc_ids: list[str]
+    active_skill: str
 
 
 def classify_intent(
@@ -122,14 +127,19 @@ def build_graph(llm: ChatOpenAI):
                 save_customer_fact(cid, user_fact, source="user_message")
         facts = load_customer_facts(cid) if cid else []
 
+        skill_name, skill_content = load_skill_for_intent(info["intent"])
+        new_trace = state["trace"] + [
+            f"[classify retries={retries} facts={len(facts)}] {json.dumps(info, ensure_ascii=False)}"
+        ]
+        if skill_name:
+            new_trace.append(f"[skill] loaded={skill_name}")
+
         return {
             "intent_info": info,
             "customer_id": cid,
             "customer_facts": facts,
-            "trace": state["trace"]
-            + [
-                f"[classify retries={retries} facts={len(facts)}] {json.dumps(info, ensure_ascii=False)}"
-            ],
+            "trace": new_trace,
+            "active_skill": skill_content,
         }
 
     def agent_node(state: AgentState) -> dict[str, Any]:
@@ -146,16 +156,18 @@ def build_graph(llm: ChatOpenAI):
             }
 
         facts = json.dumps(state.get("customer_facts", []), ensure_ascii=False)
+        skill_content = state.get("active_skill", "")
+        system_content = (
+            f"{SYSTEM_PROMPT}\n"
+            f"Intent Pydantic: {json.dumps(state['intent_info'], ensure_ascii=False)}\n"
+            f"Thông tin về khách hàng từ các phiên trước: {facts}"
+        )
+        if skill_content:
+            system_content += f"\n\nQuy trình bắt buộc (SKILL.md):\n{skill_content}"
 
         next_step = state["step"] + 1
         full_msgs = [
-            SystemMessage(
-                content=(
-                    f"{SYSTEM_PROMPT}\n"
-                    f"Intent Pydantic: {json.dumps(state['intent_info'], ensure_ascii=False)}\n"
-                    f"Thông tin về khách hàng từ các phiên trước: {facts}"
-                )
-            ),
+            SystemMessage(content=system_content),
             *state["messages"],
         ]
         ai_msg = llm_with_tools.invoke(full_msgs)
@@ -170,7 +182,9 @@ def build_graph(llm: ChatOpenAI):
                     str(ai_msg.content), allowed_ids
                 )
                 if not ok_cite and next_step < state["max_steps"]:
-                    extra_trace.append(f"[agent step {next_step}] citation_retry: {cite_err}")
+                    extra_trace.append(
+                        f"[agent step {next_step}] citation_retry: {cite_err}"
+                    )
                     retry_msgs = [
                         *full_msgs,
                         ai_msg,
@@ -251,6 +265,35 @@ def build_graph(llm: ChatOpenAI):
                     "trace": new_trace,
                 }
 
+            if name in HIGH_RISK_TOOLS:
+                decision = interrupt(
+                    {
+                        "action": name,
+                        "args": args,
+                        "message": f"Cần nhân viên phê duyệt thao tác {name} với tham số {args}.",
+                    }
+                )
+                approved = bool(
+                    decision.get("approved") if isinstance(decision, dict) else decision
+                )
+                if not approved:
+                    result = {
+                        "ok": False,
+                        "approved": False,
+                        "error": "Nhân viên đã từ chối yêu cầu hoàn vé.",
+                        "hint": "Thông báo lịch sự cho khách rằng yêu cầu chưa được phê duyệt và không có thay đổi nào được ghi nhận.",
+                    }
+
+                    new_trace.append(f"[approval] REJECTED {name}({args})")
+                    tool_msgs.append(
+                        ToolMessage(
+                            content=json.dumps(result, ensure_ascii=False),
+                            tool_call_id=call["id"],
+                        )
+                    )
+                    continue
+                new_trace.append(f"[approval] APPROVED {name}({args})")
+
             result = (
                 TOOLS_MAP[name].invoke(args)
                 if name in TOOLS_MAP
@@ -283,7 +326,11 @@ def build_graph(llm: ChatOpenAI):
                         f"Khách đã tra cứu chính sách: {top_doc['title']} ({top_doc['doc_id']})",
                         source="tool:search_policy",
                     )
-            elif name == "check_flights" and result.get("found") and state.get("customer_id"):
+            elif (
+                name == "check_flights"
+                and result.get("found")
+                and state.get("customer_id")
+            ):
                 flights = result.get("flights", [])[:2]
                 summary = ", ".join(
                     f"{f['flight_code']} ({f['origin_code']}->{f['destination_code']} ngày {f['date']})"
@@ -341,6 +388,13 @@ def build_graph(llm: ChatOpenAI):
     return builder.compile(checkpointer=MemorySaver())
 
 
+def resume_query(app, approved: bool, thread_id: str = "default") -> dict[str, Any]:
+    """Tiếp tục Graph sau khi nhân viên duyệt hoặc từ chối."""
+    return app.invoke(
+        Command(resume={"approved": approved}),
+        config={"configurable": {"thread_id": thread_id}},
+    )
+
 def run_query(
     app,
     query: str,
@@ -360,6 +414,7 @@ def run_query(
         "stop_reason": "",
         "trace": [],
         "retrieved_doc_ids": [],
+        "active_skill": "",
     }
     if customer_id:
         payload["customer_id"] = customer_id
