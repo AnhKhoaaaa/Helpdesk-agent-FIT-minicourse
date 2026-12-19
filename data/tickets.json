@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "ticket_id": "TK-0001",
+    "customer_phone": "0900000001",
+    "booking_code": "CCF8899",
+    "issue_type": "general_support",
+    "description": "Yêu cầu hoàn vé: Khách Nguyễn Văn An (SĐT 0900000001) đề nghị hoàn vé mã đặt chỗ CCF8899, chuyến CCF101 SGN -> DAD ngày 2026-12-15, hạng Economy Flex, giá vé 1.850.000 VND, trạng thái confirmed. Theo chính sách hoàn vé (doc#2), hạng Economy Flex được hoàn với phí 300.000 VND/chặng, số tiền dự kiến hoàn 1.550.000 VND. Đề nghị nhân viên phê duyệt và xử lý hoàn tiền về phương thức thanh toán ban đầu trong 3-5 ngày làm việc.",
+    "status": "open",
+    "created_at": "2026-12-19T19:41:42"
+  }
+]

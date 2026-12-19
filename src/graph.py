@@ -22,6 +22,7 @@ from src.rag import verify_citations
 from src.schemas import IntentClassification
 from src.skills import load_skill_for_intent
 from src.tools import TOOLS_LIST, TOOLS_MAP, HIGH_RISK_TOOLS
+from src.guardrails import detect_prompt_injection, log_audit_event
 from langgraph.types import Command, interrupt
 
 SYSTEM_PROMPT = (
@@ -50,6 +51,7 @@ class AgentState(TypedDict):
     customer_facts: list[dict[str, str]]
     retrieved_doc_ids: list[str]
     active_skill: str
+    thread_id: str
 
 
 def classify_intent(
@@ -106,6 +108,24 @@ def build_graph(llm: ChatOpenAI):
 
     def classify_node(state: AgentState) -> dict[str, Any]:
         user_text = state["messages"][-1].content
+
+        blocked, block_reason = detect_prompt_injection(str(user_text))
+        if blocked:
+            log_audit_event(
+                event="injection_blocked",
+                thread_id=state.get("thread_id", "default"),
+                details={"reason": block_reason, "query": str(user_text)[:200]},
+            )
+            return {
+                "messages": [
+                    AIMessage(
+                        content="Yêu cầu bị từ chối vì có dấu hiệu vi phạm chính sách bảo mật Prompt Injection."
+                    )
+                ],
+                "stop_reason": "injection_blocked",
+                "trace": state["trace"] + [f"[guardrail] BLOCKED: {block_reason}"],
+            }
+
         try:
             intent_obj, retries = classify_intent(llm, str(user_text))
         except ValueError as err:
@@ -283,6 +303,11 @@ def build_graph(llm: ChatOpenAI):
                         "error": "Nhân viên đã từ chối yêu cầu hoàn vé.",
                         "hint": "Thông báo lịch sự cho khách rằng yêu cầu chưa được phê duyệt và không có thay đổi nào được ghi nhận.",
                     }
+                    log_audit_event(
+                        event="tool_call",
+                        thread_id=state.get("thread_id", "default"),
+                        details={"tool": name, "args": args, "ok": result.get("ok", result.get("found"))},
+                    )
 
                     new_trace.append(f"[approval] REJECTED {name}({args})")
                     tool_msgs.append(
@@ -351,7 +376,11 @@ def build_graph(llm: ChatOpenAI):
                     tool_call_id=call["id"],
                 )
             )
-
+        log_audit_event(
+            event="tool_call",
+            thread_id=state.get("thread_id", "default"),
+            details={"tool": name, "args": args, "ok": result.get("ok", result.get("found"))},
+        )
         return {
             "messages": tool_msgs,
             "seen_calls": seen,
@@ -368,7 +397,7 @@ def build_graph(llm: ChatOpenAI):
         return END if state.get("stop_reason") == "loop_detected" else "agent"
 
     def route_after_classify(state: AgentState) -> str:
-        return END if state.get("stop_reason") == "classification_failed" else "agent"
+        return END if state.get("stop_reason") in {"classification_failed", "injection_blocked"} else "agent"
 
     builder = StateGraph(AgentState)
     builder.add_node("classify_intent", classify_node)
@@ -415,6 +444,7 @@ def run_query(
         "trace": [],
         "retrieved_doc_ids": [],
         "active_skill": "",
+        "thread_id": thread_id
     }
     if customer_id:
         payload["customer_id"] = customer_id
